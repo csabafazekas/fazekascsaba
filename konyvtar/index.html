@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iskolai könyvtár</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232145c4'/%3E%3Cpath d='M7 8h5v17H7z' fill='%23fff'/%3E%3Cpath d='M13.5 6h4v19h-4z' fill='%23ffd84d'/%3E%3Cpath d='m19 9 4-1 4 16-4 1z' fill='%23ff6b5e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <h1>
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M4 7h6v19H4z" fill="#fff"/><path d="M11.500 4h5v22h-5z" fill="#ffd84d"/><path d="m18 8 5-1.300 5 18-5 1.300z" fill="#ff6b5e"/></svg>
+      <span data-t="library">Iskolai könyvtár</span>
+    </h1>
+    <div class="langs" role="group" aria-label="Nyelv / Jazyk / Language">
+      <button type="button" data-lang="hu" lang="hu" title="Magyar">HU</button>
+      <button type="button" data-lang="sk" lang="sk" title="Slovenčina">SK</button>
+      <button type="button" data-lang="en" lang="en" title="English">EN</button>
+    </div>
+    <button type="button" id="login-button" class="ghost" data-t="login" hidden>Könyvtáros belépése</button>
+    <button type="button" id="logout-button" class="ghost" data-t="logout" hidden>Kilépés</button>
+  </div>
+  <div class="wrap search">
+    <label for="search" data-t="searchLabel">Könyv keresése</label>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" data-tp="searchHint" placeholder="Cím, szerző, kiadó vagy polc">
+  </div>
+</header>
+
+<p id="demo-note" class="wrap" data-t="demo" hidden></p>
+
+<main class="wrap">
+  <section id="add" aria-labelledby="add-title" hidden>
+    <button type="button" id="add-toggle" class="primary" aria-expanded="false" aria-controls="add-form" data-t="addBook">Új könyv felvétele</button>
+    <form id="add-form" class="card" novalidate>
+      <h2 id="add-title" data-t="newBook">Új könyv</h2>
+      <div class="line">
+        <label for="add-name" data-t="title">Cím</label>
+        <input id="add-name" name="title" maxlength="300" autocomplete="off" enterkeyhint="next" required>
+      </div>
+      <div id="add-same" aria-live="polite"></div>
+      <div class="line combo">
+        <label for="add-authors" data-t="authors">Szerző(k)</label>
+        <input id="add-authors" name="authors" maxlength="300" autocomplete="off" enterkeyhint="next" data-suggest="authors" data-tp="authorsHint" placeholder="vesszővel elválasztva">
+      </div>
+      <div class="line combo">
+        <label for="add-publisher" data-t="publisher">Kiadó</label>
+        <input id="add-publisher" name="publisher" maxlength="200" autocomplete="off" enterkeyhint="next" data-suggest="publisher">
+      </div>
+      <div class="line">
+        <label for="add-year" data-t="year">Kiadás éve</label>
+        <input id="add-year" name="year" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="next">
+      </div>
+      <div class="line">
+        <label for="add-copies" data-t="copies">Példányszám</label>
+        <span class="stepper">
+          <button type="button" data-step="-1" data-ta="less" aria-label="Kevesebb" tabindex="-1">−</button>
+          <input id="add-copies" name="copies" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done" value="1">
+          <button type="button" data-step="1" data-ta="more" aria-label="Több" tabindex="-1">+</button>
+        </span>
+      </div>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="primary" data-t="saveBook">Könyv mentése</button>
+      <p class="hint" data-t="enterHint">Enter: következő mező, az utolsó mezőben ment.</p>
+    </form>
+  </section>
+
+  <section id="catalogue" aria-labelledby="found">
+    <div class="tools">
+      <div id="filters" role="group"></div>
+      <h2 id="found" aria-live="polite"></h2>
+      <label class="sort"><span data-t="sort">Sorrend</span>
+        <select id="sort">
+          <option value="newest" data-t="sortNewest">Legújabb elöl</option>
+          <option value="title" data-t="sortTitle">Cím szerint</option>
+          <option value="authors" data-t="sortAuthors">Szerző szerint</option>
+          <option value="shelf" data-t="sortShelf">Polc szerint</option>
+        </select>
+      </label>
+    </div>
+    <div class="heads" aria-hidden="true">
+      <span></span>
+      <span data-t="book">Könyv</span>
+      <span data-t="shelf">Polc</span>
+      <span data-t="availability">Elérhetőség</span>
+      <span></span>
+    </div>
+    <ul id="books"></ul>
+    <p id="empty" hidden></p>
+    <button type="button" id="more" class="plain" data-t="showMore" hidden>További könyvek</button>
+  </section>
+</main>
+
+<form id="bulk" hidden>
+  <strong id="bulk-count"></strong>
+  <div class="combo">
+    <label for="bulk-shelf" data-t="toShelf">Polcra:</label>
+    <input id="bulk-shelf" maxlength="40" autocomplete="off" data-suggest="shelf" data-tp="shelfExample" placeholder="pl. A3">
+  </div>
+  <button type="submit" class="primary" data-t="apply">Beállítás</button>
+  <button type="button" id="bulk-all" class="plain" data-t="selectAll">Mind kijelölése</button>
+  <button type="button" id="bulk-cancel" class="plain" data-t="cancel">Mégse</button>
+</form>
+
+<div id="toast" role="status" hidden><span></span> <button type="button" data-t="undo">Visszavonás</button></div>
+
+<dialog id="edit" aria-labelledby="edit-title">
+  <form class="card" novalidate>
+    <h2 id="edit-title" data-t="editBook">Könyv adatai</h2>
+    <div class="line"><label for="edit-name" data-t="title">Cím</label><input id="edit-name" name="title" maxlength="300" autocomplete="off" required></div>
+    <div class="line combo"><label for="edit-authors" data-t="authors">Szerző(k)</label><input id="edit-authors" name="authors" maxlength="300" autocomplete="off" data-suggest="authors" data-tp="authorsHint" placeholder="vesszővel elválasztva"></div>
+    <div class="line combo"><label for="edit-publisher" data-t="publisher">Kiadó</label><input id="edit-publisher" name="publisher" maxlength="200" autocomplete="off" data-suggest="publisher"></div>
+    <div class="line"><label for="edit-year" data-t="year">Kiadás éve</label><input id="edit-year" name="year" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+    <div class="line"><label for="edit-copies" data-t="copies">Példányszám</label>
+      <span class="stepper">
+        <button type="button" data-step="-1" data-ta="less" aria-label="Kevesebb" tabindex="-1">−</button>
+        <input id="edit-copies" name="copies" inputmode="numeric" maxlength="4" autocomplete="off">
+        <button type="button" data-step="1" data-ta="more" aria-label="Több" tabindex="-1">+</button>
+      </span>
+    </div>
+    <div class="line combo"><label for="edit-shelf" data-t="shelf">Polc</label><input id="edit-shelf" name="shelf" maxlength="40" autocomplete="off" data-suggest="shelf" data-tp="shelfExample" placeholder="pl. A3"></div>
+    <p class="error" role="alert"></p>
+    <div class="actions">
+      <button type="submit" class="primary" data-t="save">Mentés</button>
+      <button type="button" class="plain" data-close data-t="cancel">Mégse</button>
+      <button type="button" class="danger" id="edit-delete" data-t="remove">Könyv törlése</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="auth" aria-labelledby="auth-title">
+  <form novalidate>
+    <h2 id="auth-title"></h2>
+    <p id="auth-text"></p>
+    <label for="auth-password" data-t="password">Jelszó</label>
+    <input id="auth-password" type="password" autocomplete="current-password">
+    <div id="auth-repeat-line">
+      <label for="auth-repeat" data-t="passwordRepeat">Jelszó még egyszer</label>
+      <input id="auth-repeat" type="password" autocomplete="new-password">
+    </div>
+    <p class="error" role="alert"></p>
+    <div class="actions">
+      <button type="submit" class="primary" data-t="enter">Belépés</button>
+      <button type="button" class="plain" data-close data-t="cancel">Mégse</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="row">
+  <li>
+    <label class="pick"><input type="checkbox"></label>
+    <div class="about">
+      <button type="button" class="name"></button>
+      <span class="authors"></span>
+      <span class="imprint"></span>
+    </div>
+    <div class="shelf combo"><input maxlength="40" autocomplete="off" enterkeyhint="next" data-suggest="shelf"><span></span></div>
+    <div class="stock">
+      <button type="button" class="one"></button>
+      <span class="many">
+        <button type="button" data-by="-1">−</button><span></span><button type="button" data-by="1">+</button>
+      </span>
+      <span class="state"></span>
+    </div>
+    <button type="button" class="edit"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 17l1-4L13.500 3.500l3 3L7 16z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg></button>
+  </li>
+</template>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
