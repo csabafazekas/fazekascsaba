@@ -60,7 +60,7 @@ header :focus-visible { outline-color: var(--label); }
 #demo-note { padding-block: 12px; font-size: 15px; color: var(--muted); }
 
 main { display: grid; gap: 24px; padding-block: 24px 120px; }
-.visitor main { max-width: 900px; }
+.visitor main, .visitor #demo-note { max-width: 900px; }
 
 /* The catalogue card used for adding and editing */
 .card { position: relative; padding: 14px 16px 18px 0; background: #fff; border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 2px 0 var(--rule), 0 14px 30px -18px #16193a80; }
@@ -84,7 +84,7 @@ main { display: grid; gap: 24px; padding-block: 24px 120px; }
 .hint { margin-top: 10px; font-size: 14px; color: var(--muted); }
 #add-same:not(:empty) { padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
 #add-same div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding-block: 4px; }
-#add-same b { font-family: var(--book); }
+#add-same b { display: block; font-family: var(--book); }
 #add-same button { padding-inline: 12px; background: var(--label); }
 #add-toggle { width: 100%; min-height: 52px; }
 #add.open #add-toggle, #add:not(.open) #add-form { display: none; }
@@ -104,6 +104,7 @@ main { display: grid; gap: 24px; padding-block: 24px 120px; }
 #filters button b { margin-left: 4px; }
 #filters [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
 #found { font-size: 16px; font-weight: 600; color: var(--muted); }
+#found:empty { display: none; }
 .sort { margin-left: auto; font-size: 15px; color: var(--muted); }
 .sort select { height: 44px; margin-left: 6px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink); }
 .heads { display: none; font-size: 14px; color: var(--muted); }
@@ -177,6 +178,7 @@ dialog .card { box-shadow: none; }
 @media (min-width: 1000px) {
   main:has(#add:not([hidden])) { grid-template-columns: 400px minmax(0, 1fr); gap: 36px; align-items: start; }
   #add { position: sticky; top: 20px; margin-top: -40px; }
+  #demo-note:not([hidden]) ~ main #add { margin-top: 0; }
   #add-toggle { display: none; }
   #add:not(.open) #add-form { display: block; }
 }
